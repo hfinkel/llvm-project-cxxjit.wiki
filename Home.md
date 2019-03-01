@@ -21,7 +21,7 @@ when both compiling and linking the application or shared library.
 ### Detecting when JIT support is available
 
 ```C++
-#ifndef __has_feature // Define this for non-Clang compilers.
+#ifndef __has_feature // For compatibility with non-Clang compilers.
   #define __has_feature(x) 0
 #endif
 
@@ -39,6 +39,8 @@ By itself, the command-line flag affects some linking details, but does enable a
 The attributed function template provides for additional features and restrictions. Features:
 
  1. Instantiations of this function template will not be constructed at compile time, but rather calling a specialization of the template, or taking the address of a specialization of the template, will trigger the instantiation and compilation of the template at runtime.
+
+ 2. Non-constant expressions may be provided for the non-type template parameters, and these values will be used at runtime to construct the type of the requested instantiation.
 
 ### Example:
 
@@ -65,9 +67,53 @@ $ /tmp/jit 5
 I was compiled at runtime, x = 5
 ```
 
- 2. Non-constant expressions may be provided for the non-type template parameters, and these values will be used at runtime to construct the type of the requested instantiation.
-
  3. Type arguments to the template can be provided as strings. If the argument is implicitly convertible to a `const char *`, then that conversion is performed, and the result is used to identify the requested type. Otherwise, if an object is provided, and that object has a member function named `c_str()`, and the result of that function can be converted to a `const char *`, then the call and conversion (if necessary) are performed in order to get a string used to identify the type. The string is parsed and analyzed to identify the type in the declaration context of the parent to the function triggering the instantiation. Whether types defined after the point in the source code that triggers the instantiation are available is not specified.
+
+### Example:
+
+```Bash
+$ cat /tmp/jit-t.cpp
+```
+```C++
+#include <iostream>
+
+struct F {
+  int i;
+  double d;
+};
+
+template <typename T, int S>
+struct G {
+  T arr[S];
+};
+
+template <typename T>
+[[clang::jit]] void run() {
+  std::cout << "I was compiled at runtime, sizeof(T) = " << sizeof(T) << "\n";
+}
+
+int main(int argc, char *argv[]) {
+  std::string t(argv[1]);
+  run<t>();
+}
+```
+```Bash
+$ clang++ -O3 -fjit -o /tmp/jit-t /tmp/jit-t.cpp
+$ /tmp/jit-t '::F'
+I was compiled at runtime, sizeof(T) = 16
+$ /tmp/jit-t 'F'
+I was compiled at runtime, sizeof(T) = 16
+$ /tmp/jit-t 'float'
+I was compiled at runtime, sizeof(T) = 4
+$ /tmp/jit-t 'double'
+I was compiled at runtime, sizeof(T) = 8
+$ /tmp/jit-t 'size_t'
+I was compiled at runtime, sizeof(T) = 8
+$ /tmp/jit-t 'std::size_t'
+I was compiled at runtime, sizeof(T) = 8
+$ /tmp/jit-t 'G<F, 5>'
+I was compiled at runtime, sizeof(T) = 80
+```
 
 Restrictions:
 
