@@ -225,6 +225,8 @@ Compiling on an Intel Xeon E5-2699 using the flags `-march=native -ffast-math -O
 
 As you can see, the time for generating each specific specialization is essentially additive, and they get more expensive as the fixed matrix sizes get longer. Generating the code for the JIT has a compile-time cost, but it's not even as expensive as a single non-fixed-size implementation.
 
+###### Uses a Clang build compiled using GCC 8.2.0 with CMake's RelWithDebInfo mode.
+
 ## Runtime Performance
 
 For (double, size = 3); a repeat count of 40000000. Times as reported by the code (excludes JIT compilation time).
