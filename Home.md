@@ -221,7 +221,7 @@ Compiling on an Intel Xeon E5-2699 using the flags `-march=native -ffast-math -O
 | AoT Only (double only)  |  5.3s | 2.72s |
 | Nothing (just the includes and a main function) | 2.58s | - |
 
-
+As you can see, the time for generating each specific specialization is essentially additive, and they get more expensive as the fixed matrix sizes get longer. Generating the code for the JIT has a compile-time cost, but it's not even as expensive as a single non-fixed-size implementation.
 
 # Acknowledgement
 
