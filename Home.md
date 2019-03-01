@@ -207,6 +207,8 @@ void test_jit(std::string &type, int size, int repeat) {
 
 And we can use very-similar code to construct explicit instantiations at compile time, but of course, then we're limited to support for the explicit sizes we have selected.
 
+## Compile Time
+
 Compiling on an Intel Xeon E5-2699 using the flags `-march=native -ffast-math -O3`, and measuring compile time using "user" time from the Linux `time` command.
 
 | | Time | Time over Base |
@@ -222,6 +224,39 @@ Compiling on an Intel Xeon E5-2699 using the flags `-march=native -ffast-math -O
 | Nothing (just the includes and a main function) | 2.58s | - |
 
 As you can see, the time for generating each specific specialization is essentially additive, and they get more expensive as the fixed matrix sizes get longer. Generating the code for the JIT has a compile-time cost, but it's not even as expensive as a single non-fixed-size implementation.
+
+## Runtime Performance
+
+For (double, size = 3); a repeat count of 40000000. Times as reported by the code (excludes JIT compilation time).
+
+| | Time |
+| --- | --- |
+| JIT | 1.0s |
+| Single Specialization | 1.01s |
+| AoT | 8.05s |
+
+For (double, size = 7)
+
+| | Time |
+| --- | --- |
+| JIT | 8.34s |
+| Single Specialization | 8.45s |
+| AoT | 20s |
+
+For (double, size = 16)
+
+| | Time |
+| --- | --- |
+| JIT | 35.11s |
+| Single Specialization | 35.14s |
+| AoT | 36.2s |
+
+A few trends to notice:
+
+ 1. The JIT-generated code is often slightly faster than the compile-time specializations. This makes sense considering that the JIT-generated code allows for more aggressive optimizations (e.g., because the implementation makes use of explicit code definitions instead of using inline linkage allowing for more aggressive inter-procedural analysis).
+ 2. The JIT-generated code is **significantly** faster than the ahead-of-time-generated code for small matrix sizes. The advantage becomes less significant as the matrix sizes become larger.
+
+But, regardless, using the JIT gives the performance advantages of using many ahead-of-time specializations, and is sometimes even better, with very low compile-time cost. 
 
 # Acknowledgement
 
