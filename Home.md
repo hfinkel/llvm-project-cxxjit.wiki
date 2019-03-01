@@ -207,6 +207,20 @@ void test_jit(std::string &type, int size, int repeat) {
 
 And we can use very-similar code to construct explicit instantiations at compile time, but of course, then we're limited to support for the explicit sizes we have selected.
 
+Compiling on an Intel Xeon E5-2699 using the flags `-march=native -ffast-math -O3`, and measuring compile time using "user" time from the Linux `time` command.
+
+|      | Time |
+| ---- | ----  |
+| JIT Only  |  3.5s |
+| Single Specialization (double, size = 16) | 4.95s |
+| Single Specialization (double, size = 7) | 3.3s |
+| Single Specialization (double, size = 3) | 3.2s |
+| Single Specialization (double, size = 1) | 2.95s |
+| Two Specializations (double, size = 16) and (double, 7) | 5.7s |
+| AoT Only (three floating-point types with dispatch)  |  9.7s |
+| AoT Only (double only)  |  5.3s |
+| Nothing (just the includes and a main function) | 2.58s |
+
 
 
 # Acknowledgement
