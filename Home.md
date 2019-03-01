@@ -209,17 +209,17 @@ And we can use very-similar code to construct explicit instantiations at compile
 
 Compiling on an Intel Xeon E5-2699 using the flags `-march=native -ffast-math -O3`, and measuring compile time using "user" time from the Linux `time` command.
 
-|      | Time |
-| ---- | ----  |
-| JIT Only  |  3.5s |
-| Single Specialization (double, size = 16) | 4.95s |
-| Single Specialization (double, size = 7) | 3.3s |
-| Single Specialization (double, size = 3) | 3.2s |
-| Single Specialization (double, size = 1) | 2.95s |
-| Two Specializations (double, size = 16) and (double, 7) | 5.7s |
-| AoT Only (three floating-point types with dispatch)  |  9.7s |
-| AoT Only (double only)  |  5.3s |
-| Nothing (just the includes and a main function) | 2.58s |
+| | Time | Time over Base |
+| --- | --- | --- |
+| JIT Only  |  3.5s | 0.92s |
+| Single Specialization (double, size = 16) | 4.95s | 2.37s |
+| Single Specialization (double, size = 7) | 3.3s | 0.72s |
+| Single Specialization (double, size = 3) | 3.2s | 0.62s |
+| Single Specialization (double, size = 1) | 2.95s | 0.37s |
+| Two Specializations (double, size = 16) and (double, 7) | 5.7s | 3.12s |
+| AoT Only (three floating-point types with dispatch)  |  9.7s | 7.12s |
+| AoT Only (double only)  |  5.3s | 2.72s |
+| Nothing (just the includes and a main function) | 2.58s | - |
 
 
 
