@@ -18,6 +18,18 @@ Enabling JIT support when using Clang, add the command-line flag:
 
 when both compiling and linking the application or shared library.
 
+### Detecting when JIT support is available
+
+```C++
+#ifndef __has_feature // Define this for non-Clang compilers.
+  #define __has_feature(x) 0
+#endif
+
+#if __has_feature(clang_cxx_jit)
+  // Code here depending on the JIT
+#endif
+```
+
 ## Attribute
 
 By itself, the command-line flag affects some linking details, but does enable any use of just-in-time compilation. Function templates can be tagged for just-in-time compilation by using the attribute:
