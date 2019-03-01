@@ -10,13 +10,32 @@ Clang JIT extensions are designed to address two key challenges of C++ programmi
 
 # Usage
 
+## Command-Line Flag
+
 Enabling JIT support when using Clang, add the command-line flag:
 
 `-fjit`
 
 when both compiling and linking the application or shared library.
 
+## Attribute
 
+By itself, the command-line flag affects some linking details, but does enable any use of just-in-time compilation. Function templates can be tagged for just-in-time compilation by using the attribute:
+
+`[[clang::jit]]`
+
+The attributed function template provides for additional features and restrictions. Features:
+
+ 1. Instantiations of this function template will not be constructed at compile time, but rather calling a specialization of the template, or taking the address of a specialization of the template, will trigger the instantiation and compilation of the template at runtime.
+
+Restrictions:
+
+ 1. Because the body of the template is not instantiated at compile time, `decltype(auto)` and any other type deduction mechanism depending on the body of the function are not available.
+ 2. Because the template specializations are not compiled until runtime, they're not available at compile time for use as non-type template arguments, etc.
+
+Note: Explicit specializations of a JIT function template are not just-in-time compiled.
+
+Note: A JIT template with a pointer/reference non-type template parameter which is provided with a runtime pointer value will generate a different instantiation for each pointer value. If the pointer provided points to a global object, no attempt is made to map that pointer value back to the name of the global object when constructing the new type. 
 
 # Acknowledgement
 
