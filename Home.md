@@ -28,6 +28,31 @@ The attributed function template provides for additional features and restrictio
 
  1. Instantiations of this function template will not be constructed at compile time, but rather calling a specialization of the template, or taking the address of a specialization of the template, will trigger the instantiation and compilation of the template at runtime.
 
+### Example:
+
+```Bash
+$ cat /tmp/jit.cpp
+````
+```C++
+#include <iostream>
+#include <cstdlib>
+
+template <int x>
+[[clang::jit]] void run() {
+  std::cout << "I was compiled at runtime, x = " << x << "\n";
+}
+
+int main(int argc, char *argv[]) {
+  int a = std::atoi(argv[1]);
+  run<a>();
+}
+```
+```Bash
+$ clang++ -O3 -fjit -o /tmp/jit /tmp/jit.cpp
+$ /tmp/jit 5
+I was compiled at runtime, x = 5
+```
+
  2. Non-constant expressions may be provided for the non-type template parameters, and these values will be used at runtime to construct the type of the requested instantiation.
 
  3. Type arguments to the template can be provided as strings. If the argument is implicitly convertible to a `const char *`, then that conversion is performed, and the result is used to identify the requested type. Otherwise, if an object is provided, and that object has a member function named `c_str()`, and the result of that function can be converted to a `const char *`, then the call and conversion (if necessary) are performed in order to get a string used to identify the type. The string is parsed and analyzed to identify the type in the declaration context of the parent to the function triggering the instantiation. Whether types defined after the point in the source code that triggers the instantiation are available is not specified.
