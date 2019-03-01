@@ -247,16 +247,15 @@ For (double, size = 16)
 
 | | Time |
 | --- | --- |
-| JIT | 35.11s |
-| Single Specialization | 35.14s |
+| JIT | 35.3s |
+| Single Specialization | 35.1s |
 | AoT | 36.2s |
 
 A few trends to notice:
 
- 1. The JIT-generated code is often slightly faster than the compile-time specializations. This makes sense considering that the JIT-generated code allows for more aggressive optimizations (e.g., because the implementation makes use of explicit code definitions instead of using inline linkage allowing for more aggressive inter-procedural analysis).
- 2. The JIT-generated code is **significantly** faster than the ahead-of-time-generated code for small matrix sizes. The advantage becomes less significant as the matrix sizes become larger.
+The JIT-generated code is **significantly** faster than the ahead-of-time-generated code for small matrix sizes. The advantage becomes less significant as the matrix sizes become larger.
 
-But, regardless, using the JIT gives the performance advantages of using many ahead-of-time specializations, and is sometimes even better, with very low compile-time cost. 
+Thus, using the JIT gives the performance advantages of using many ahead-of-time specializations, and is sometimes even better, with very low compile-time cost. 
 
 # Acknowledgement
 
