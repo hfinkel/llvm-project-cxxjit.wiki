@@ -126,6 +126,89 @@ Note: A JIT template with a pointer/reference non-type template parameter which 
 
 Note: In general, pointer/reference-type non-type template arguments are not permitted to point to subobjects. This restriction still applies formally to the templates instantiated at runtime using runtime-provided pointer values. This has important optimization benefits: pointers that can be traced back to distinct underlying objects are known not to alias, and these template parameters appear to the optimizer to have this unique-object property.
 
+# A Benchmark
+
+As a benchmark to illustrate the feature, we'll adapt a benchmark from the [Eigen](http://eigen.tuxfamily.org/) library. Specifically, this one: https://github.com/eigenteam/eigen-git-mirror/blob/master/bench/benchmark.cpp
+
+We want to look at two aspects: Compile time and runtime performance. Eigen provides a matrix type which can either have compile-time specific or runtime specified sizes (i.e., the number of rows and columns).
+
+```C++
+#include <iostream>
+#include <string>
+#include <chrono>
+#include <cstdlib>
+
+#include <Eigen/Core>
+
+using namespace std;
+using namespace Eigen;
+```
+
+If we wish to support a variant of this benchmark supporting float, double, and long double, and supporting any size at runtime, we can adapt the code as:
+
+```C++
+template <typename T>
+void test_aot(int size, int repeat) {
+  Matrix<T,Dynamic,Dynamic> I = Matrix<T,Dynamic,Dynamic>::Ones(size, size);
+  Matrix<T,Dynamic,Dynamic> m(size, size);
+  for(int i = 0; i < size; i++)
+  for(int j = 0; j < size; j++) {
+    m(i,j) = (i+size*j);
+  }
+
+  auto start = chrono::system_clock::now();
+
+  for (int r = 0; r < repeat; ++r) {
+    m = Matrix<T,Dynamic,Dynamic>::Ones(size, size) + T(0.00005) * (m + (m*m));
+  }
+
+  auto end = chrono::system_clock::now();
+  cout << "AoT: " << chrono::duration<double>(end - start).count() << " s\n";
+}
+
+void test_aot(std::string &type, int size, int repeat) {
+  if (type == "float")
+    test_aot<float>(size, repeat);
+  else if (type == "double")
+    test_aot<double>(size, repeat);
+  else if (type == "long double")
+    test_aot<long double>(size, repeat);
+  else
+    cout << type << "not supported for AoT\n";
+}
+```
+
+To do the same thing with the Clang JIT extensions, we can write:
+
+```C++
+template <typename T, int size>
+[[clang::jit]] void test_jit_sz(int repeat) {
+  Matrix<T,size,size> I = Matrix<T,size,size>::Ones();
+  Matrix<T,size,size> m;
+  for(int i = 0; i < size; i++)
+  for(int j = 0; j < size; j++) {
+    m(i,j) = (i+size*j);
+  }
+
+  auto start = chrono::system_clock::now();
+
+  for (int r = 0; r < repeat; ++r) {
+    m = Matrix<T,size,size>::Ones() + T(0.00005) * (m + (m*m));
+  }
+
+  auto end = chrono::system_clock::now();
+  cout << "JIT: " << chrono::duration<double>(end - start).count() << " s\n";
+}
+
+void test_jit(std::string &type, int size, int repeat) {
+  return test_jit_sz<type, size>(repeat);
+}
+```
+
+And we can use very-similar code to construct explicit instantiations at compile time, but of course, then we're limited to support for the explicit sizes we have selected.
+
+
+
 # Acknowledgement
 
 This research was supported by the Exascale Computing Project (17-SC-20-SC), a collaborative effort of two U.S. Department of Energy organizations (Office of Science and the National Nuclear Security Administration) responsible for the planning and preparation of a capable exascale ecosystem, including software, applications, hardware, advanced system engineering, and early testbed platforms, in support of the nation’s exascale computing imperative.
