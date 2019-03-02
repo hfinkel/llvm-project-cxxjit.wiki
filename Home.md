@@ -4,15 +4,15 @@ Welcome to the llvm-project-cxxjit wiki! This is a fork of LLVM with a Clang enh
 
 Clang JIT extensions are designed to address two key challenges of C++ programming:
 
- 1. Long Compile times - Instantiating many C++ templates in order to provide high-performance, customized behaviors necessarily generate long compile times. In some cases, at runtime, only a subset of these instantiations are actually. In such cases, compile time can be reduced by delaying relevant template instantiation until runtime.
+ 1. Long Compile times - Instantiating many C++ templates in order to provide high-performance, customized behaviors necessarily generates long compile times. In some cases, at runtime, only a subset of these instantiations are actually used. In such cases, compile time can be reduced by delaying relevant template instantiation until runtime.
 
- 2. Performance - While C++ is generally one of the highest-performance languages available, there are cases where runtime-specialized code can obtain significantly better performance than a more-generic ahead-of-time-compiled implementation in C++. In C++, a programmer can choose to instantiate specialized instances of particular algorithms, and then dispatch at runtime between those pre-defined choices. This, however, is a major contributor to the aforementioned compile-time problems.
+ 2. Performance - While C++ is generally one of the highest-performance languages available, there are cases where runtime-specialized code can obtain significantly better performance than a more-generic ahead-of-time-compiled implementation in C++. In C++, a programmer can choose to instantiate specialized instances of particular algorithms and then dispatch at runtime between those pre-defined choices. This, however, is a major contributor to the aforementioned compile-time problems.
 
 # Usage
 
 ## Command-Line Flag
 
-Enabling JIT support when using Clang, add the command-line flag:
+To enable JIT support when using Clang, add the command-line flag:
 
 `-fjit`
 
@@ -32,7 +32,7 @@ when both compiling and linking the application or shared library.
 
 ## Attribute
 
-By itself, the command-line flag affects some linking details, but does enable any use of just-in-time compilation. Function templates can be tagged for just-in-time compilation by using the attribute:
+By itself, the command-line flag affects some linking details, but does not enable any use of just-in-time compilation. Function templates can be tagged for just-in-time compilation by using the attribute:
 
 `[[clang::jit]]`
 
@@ -117,7 +117,7 @@ I was compiled at runtime, sizeof(T) = 80
 
 Restrictions:
 
- 1. Because the body of the template is not instantiated at compile time, `decltype(auto)` and any other type deduction mechanism depending on the body of the function are not available.
+ 1. Because the body of the template is not instantiated at compile time, `decltype(auto)` and any other type-deduction mechanisms depending on the body of the function are not available.
  2. Because the template specializations are not compiled until runtime, they're not available at compile time for use as non-type template arguments, etc.
 
 Note: Explicit specializations of a JIT function template are not just-in-time compiled.
@@ -130,7 +130,7 @@ Note: In general, pointer/reference-type non-type template arguments are not per
 
 As a benchmark to illustrate the feature, we'll adapt a benchmark from the [Eigen](http://eigen.tuxfamily.org/) library. Specifically, this one: https://github.com/eigenteam/eigen-git-mirror/blob/master/bench/benchmark.cpp
 
-We want to look at two aspects: Compile time and runtime performance. Eigen provides a matrix type which can either have compile-time specific or runtime specified sizes (i.e., the number of rows and columns).
+We want to look at two aspects: Compile time and runtime performance. Eigen provides a matrix type which can either have compile-time-specific or runtime-specified sizes (i.e., the number of rows and columns).
 
 ```C++
 #include <iostream>
