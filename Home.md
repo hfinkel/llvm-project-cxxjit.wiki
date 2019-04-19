@@ -1,5 +1,9 @@
 Welcome to the llvm-project-cxxjit wiki! This is a fork of LLVM with a Clang enhanced with just-in-time (JIT) compilation functionality.
 
+For more information on the implementation and some evaluation, see: https://arxiv.org/abs/1904.08555
+
+To install ClangJIT, clone https://github.com/hfinkel/llvm-project-cxxjit and build as you would Clang/LLVM for your system.
+
 # Rationale
 
 Clang JIT extensions are designed to address two key challenges of C++ programming:
