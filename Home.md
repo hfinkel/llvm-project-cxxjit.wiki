@@ -12,7 +12,7 @@ If you're building on a Linux system, then a basic CMake configuration such as t
 cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=ON -DLLVM_USE_SPLIT_DWARF=ON -DCMAKE_INSTALL_PREFIX=/path/to/somewhere -DLLVM_ENABLE_PROJECTS="llvm;clang;openmp" /path/to/llvm-project-cxxjit/llvm
 ```
 
-and then run `make` (using `-j<number of cores` to get a parallel build) and then `make install`. Before you install, you might wish to run LLVM's and Clang's regression tests (which includes regression tests associated with the JIT functionality). `make -j<number of cores> check-llvm check-clang` should do that. Once installed, you can then use the `/path/to/somewhere/bin/clang++` with the `-fjit` option as described below.
+and then run `make` (using `-j<number of cores` to get a parallel build) and then `make install`. Before you install, you might wish to run LLVM's and Clang's regression tests (which include regression tests associated with the JIT functionality). `make -j<number of cores> check-llvm check-clang` should do that. Once installed, you can then use the `/path/to/somewhere/bin/clang++` with the `-fjit` option as described below.
 
 # Rationale
 
